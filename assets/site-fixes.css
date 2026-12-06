@@ -1,0 +1,6 @@
+/* Site-local fixes applied on top of the Showit export. */
+
+/* The export ships an auto-opening "Schedule Your Visit" pop-up that covers
+   the page while scrolling. Its CSS default is display:none, but the engine
+   forces it open. Keep it closed. */
+.sib-pop-up { display: none !important; }
