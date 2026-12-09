@@ -4,3 +4,18 @@
    the page while scrolling. Its CSS default is display:none, but the engine
    forces it open. Keep it closed. */
 .sib-pop-up { display: none !important; }
+
+/* Site header: replace the script "Domigo" wordmark with the logo.
+   Showit's engine rebuilds the header at runtime, so the wordmark is swapped
+   with a background image on the link and the original text is hidden. */
+.sib-header .sie-header_9{
+  overflow:visible;
+  background-image:url("/assets/domigo-logo-blue.png");
+  background-repeat:no-repeat;
+  background-position:left center;
+  background-size:auto 36px;
+}
+.sib-header .sie-header_9 .sie-header_9-text{visibility:hidden;}
+@media (max-width:768px){
+  .sib-header .sie-header_9{background-size:auto 27px;}
+}
