@@ -184,7 +184,8 @@
 }
 
 @media (prefers-reduced-motion:reduce){
-  .dp-jpath .rail-fill,.dp-jpath .rail-tip{display:none;}
+  .dp-jnode,.dp-jbody,
+  .dp-jpath .rail-fill,.dp-jpath .rail-tip{transition:none !important;}
 }
 
 /* ---------------------------------------------------------------------

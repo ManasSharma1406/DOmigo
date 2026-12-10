@@ -73,9 +73,10 @@
     root.insertBefore(this.svg, root.firstChild);
 
     if (this.anim) {
-      root.classList.add("is-anim", "is-live");
+      root.classList.add("is-anim");
       this.root.style.setProperty("--dp-len", "0");
     }
+    root.classList.add("is-live");
   }
 
   Journey.prototype.measure = function () {
@@ -110,30 +111,42 @@
     if (!this.built) {
       if (!this.measure()) return;
     }
+
+    var first = this.relY[0];
+    var last = this.relY[this.relY.length - 1];
+
+    // Reduced motion: show the finished trail, no scroll animation.
+    if (!this.anim) {
+      this.steps.forEach(function (step) { step.classList.add("is-lit"); });
+      this.fill.style.strokeDashoffset = "0px";
+      this.fill.style.opacity = 1;
+      var end = this.fill.getPointAtLength(this.len);
+      this.tip.setAttribute("cx", end.x.toFixed(1));
+      this.tip.setAttribute("cy", end.y.toFixed(1));
+      this.tip.style.opacity = 1;
+      return;
+    }
+
     var vh = window.innerHeight || document.documentElement.clientHeight;
     var trigger = vh * 0.72;
     var top = this.root.getBoundingClientRect().top;
     var target = trigger - top;         // in journey coordinates
-    var first = this.relY[0];
-    var last = this.relY[this.relY.length - 1];
 
-    if (this.anim) {
-      var shown = Math.max(0, Math.min(last, target));
-      var y = Math.max(first, Math.min(last, shown));
-      var s = lengthAtY(this.fill, this.len, y);
-      var offset = Math.max(0, this.len - s);
-      this.fill.style.strokeDashoffset = offset + "px";
-      this.fill.style.opacity = target > first ? 1 : 0;
+    var shown = Math.max(0, Math.min(last, target));
+    var y = Math.max(first, Math.min(last, shown));
+    var s = lengthAtY(this.fill, this.len, y);
+    var offset = Math.max(0, this.len - s);
+    this.fill.style.strokeDashoffset = offset + "px";
+    this.fill.style.opacity = target > first ? 1 : 0;
 
-      var pt = this.fill.getPointAtLength(s);
-      this.tip.setAttribute("cx", pt.x.toFixed(1));
-      this.tip.setAttribute("cy", pt.y.toFixed(1));
-      this.tip.style.opacity = target > first ? 1 : 0;
+    var pt = this.fill.getPointAtLength(s);
+    this.tip.setAttribute("cx", pt.x.toFixed(1));
+    this.tip.setAttribute("cy", pt.y.toFixed(1));
+    this.tip.style.opacity = target > first ? 1 : 0;
 
-      this.steps.forEach(function (step, i) {
-        step.classList.toggle("is-lit", this.relY[i] < target);
-      }, this);
-    }
+    this.steps.forEach(function (step, i) {
+      step.classList.toggle("is-lit", this.relY[i] < target);
+    }, this);
   };
 
   var active = new Set();
