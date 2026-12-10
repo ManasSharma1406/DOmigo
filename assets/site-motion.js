@@ -1,0 +1,191 @@
+/* =====================================================================
+   Domigo — small motion helpers
+   Membership journey: a meandering dotted trail through the step nodes.
+   As you scroll, the yellow trail draws itself in, each node turns yellow
+   and its copy fades up. Resize/load rebuilds the curve so it always
+   passes exactly through the icons.
+   ===================================================================== */
+(function () {
+  "use strict";
+
+  var NS = "http://www.w3.org/2000/svg";
+  var reduce = false;
+  try {
+    reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch (e) {}
+
+  var journeys = Array.prototype.slice.call(document.querySelectorAll(".dp-journey"));
+  if (!journeys.length) return;
+
+  function svgEl(name, attrs) {
+    var el = document.createElementNS(NS, name);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+
+  // Smooth S-curve between node centres: leaves each node vertically,
+  // inflects at the midpoint of the row, so it never crosses the copy.
+  function buildPath(pts) {
+    if (!pts.length) return "";
+    var d = "M" + pts[0].x.toFixed(1) + "," + pts[0].y.toFixed(1);
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1];
+      var my = ((a.y + b.y) / 2).toFixed(1);
+      d += "C" + a.x.toFixed(1) + "," + my + " " + b.x.toFixed(1) + "," + my + " " +
+           b.x.toFixed(1) + "," + b.y.toFixed(1);
+    }
+    return d;
+  }
+
+  function lengthAtY(path, total, y) {
+    // binary search the point on the path whose y is closest to y
+    var lo = 0, hi = total, best = 0;
+    for (var i = 0; i < 18; i++) {
+      var mid = (lo + hi) / 2;
+      var p = path.getPointAtLength(mid);
+      best = mid;
+      if (p.y < y) lo = mid;
+      else hi = mid;
+    }
+    return best;
+  }
+
+  function Journey(root) {
+    this.root = root;
+    this.steps = Array.prototype.slice.call(root.querySelectorAll(".dp-jstep"));
+    this.nodes = this.steps.map(function (s) {
+      return s.querySelector(".dp-jnode") || s;
+    });
+    this.built = false;
+    this.anim = !reduce;
+
+    this.svg = svgEl("svg", {
+      "class": "dp-jpath",
+      "aria-hidden": "true",
+      focusable: "false"
+    });
+    this.rail = svgEl("path", { "class": "rail" });
+    this.fill = svgEl("path", { "class": "rail-fill" });
+    this.tip = svgEl("circle", { "class": "rail-tip", r: "5", cx: "0", cy: "0" });
+    this.svg.appendChild(this.rail);
+    this.svg.appendChild(this.fill);
+    this.svg.appendChild(this.tip);
+    root.insertBefore(this.svg, root.firstChild);
+
+    if (this.anim) {
+      root.classList.add("is-anim", "is-live");
+      this.root.style.setProperty("--dp-len", "0");
+    }
+  }
+
+  Journey.prototype.measure = function () {
+    var jr = this.root.getBoundingClientRect();
+    if (!jr.width || !jr.height) return false;
+
+    this.jr = jr;
+    var pts = [];
+    var self = this;
+    this.relY = this.nodes.map(function (n, i) {
+      var r = n.getBoundingClientRect();
+      var x = r.left + r.width / 2 - jr.left;
+      var y = r.top + r.height / 2 - jr.top;
+      pts.push({ x: x, y: y });
+      return y;
+    });
+
+    this.svg.setAttribute("viewBox", "0 0 " + jr.width.toFixed(1) + " " + jr.height.toFixed(1));
+    this.svg.setAttribute("width", "100%");
+    this.svg.setAttribute("height", "100%");
+
+    var d = buildPath(pts);
+    this.rail.setAttribute("d", d);
+    this.fill.setAttribute("d", d);
+    this.len = this.fill.getTotalLength();
+    this.fill.style.strokeDasharray = this.len + " " + this.len;
+    this.built = true;
+    return true;
+  };
+
+  Journey.prototype.update = function () {
+    if (!this.built) {
+      if (!this.measure()) return;
+    }
+    var vh = window.innerHeight || document.documentElement.clientHeight;
+    var trigger = vh * 0.72;
+    var top = this.root.getBoundingClientRect().top;
+    var target = trigger - top;         // in journey coordinates
+    var first = this.relY[0];
+    var last = this.relY[this.relY.length - 1];
+
+    if (this.anim) {
+      var shown = Math.max(0, Math.min(last, target));
+      var y = Math.max(first, Math.min(last, shown));
+      var s = lengthAtY(this.fill, this.len, y);
+      var offset = Math.max(0, this.len - s);
+      this.fill.style.strokeDashoffset = offset + "px";
+      this.fill.style.opacity = target > first ? 1 : 0;
+
+      var pt = this.fill.getPointAtLength(s);
+      this.tip.setAttribute("cx", pt.x.toFixed(1));
+      this.tip.setAttribute("cy", pt.y.toFixed(1));
+      this.tip.style.opacity = target > first ? 1 : 0;
+
+      this.steps.forEach(function (step, i) {
+        step.classList.toggle("is-lit", this.relY[i] < target);
+      }, this);
+    }
+  };
+
+  var active = new Set();
+
+  function relayout() {
+    journeys.forEach(function (j) {
+      if (j.dpJ) j.dpJ.measure();
+    });
+  }
+
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      ticking = false;
+      active.forEach(function (j) { j.update(); });
+    });
+  }
+
+  var ro = null;
+  if (window.ResizeObserver) {
+    ro = new ResizeObserver(function () {
+      relayout();
+      onScroll();
+    });
+  }
+
+  journeys.forEach(function (root) {
+    var j = new Journey(root);
+    root.dpJ = j;
+    active.add(j);
+    if (ro) ro.observe(root);
+    // first paint after the page has settled
+    if (j.measure()) j.update();
+  });
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", function () {
+    relayout();
+    onScroll();
+  });
+  window.addEventListener("load", function () {
+    relayout();
+    onScroll();
+  });
+  document.addEventListener("DOMContentLoaded", function () {
+    relayout();
+    onScroll();
+  });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () { relayout(); onScroll(); });
+  }
+  onScroll();
+})();

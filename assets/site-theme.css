@@ -1,0 +1,286 @@
+/* =====================================================================
+   Domigo — brand theme layer
+   Loaded after the Showit export styles. Yellow (#f2c400) is used as the
+   accent that ties the membership plans to the rest of the site.
+   ===================================================================== */
+
+:root{
+  --dp-blue:#1f3fc3;
+  --dp-blue-light:#bbc5ed;
+  --dp-cream:#f2f0e7;
+  --dp-ink:#12131a;
+  --dp-yellow:#f2c400;
+}
+
+/* ---------------------------------------------------------------------
+   Header
+   --------------------------------------------------------------------- */
+/* "Membership" takes the old Events slot (Events moved to the footer). */
+.d .sie-header_5{left:575px;width:106px;}
+.d .sie-header_5-text{letter-spacing:.16em;}
+
+/* Yellow hairline under the announcement bar. */
+.sib-banner{border-bottom:2px solid var(--dp-yellow);}
+
+/* ---------------------------------------------------------------------
+   Yellow accents on .dp components
+   --------------------------------------------------------------------- */
+
+/* Eyebrow labels get a short yellow dash. */
+.dp-eyebrow:before{
+  content:"";
+  display:inline-block;
+  width:26px;height:2px;
+  background:var(--dp-yellow);
+  vertical-align:middle;
+  margin-right:11px;
+  transform:translateY(-1px);
+}
+.dp-section-head.dp-center .dp-eyebrow:before,
+.dp-hero .dp-eyebrow:before{opacity:.95;}
+
+/* Cards lift with a yellow top edge. */
+.dp-card{transition:box-shadow .25s ease, transform .25s ease, border-color .25s ease;}
+.dp-card:hover{
+  transform:translateY(-3px);
+  border-color:var(--dp-yellow);
+  box-shadow:0 14px 30px rgba(18,19,26,.08), inset 0 3px 0 var(--dp-yellow);
+}
+
+/* Icon tiles: yellow wash on hover. */
+.dp-offer-item{transition:transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;}
+.dp-offer-item:hover{background:#fffbeb;border-color:var(--dp-yellow);}
+
+/* Small helper note gets a yellow bar. */
+.dp-note{
+  border-left:3px solid var(--dp-yellow);
+  padding-left:16px;
+}
+
+/* Solid buttons turn yellow on hover. */
+.dp-btn--solid{transition:background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;}
+.dp-btn--solid:hover{
+  background:var(--dp-yellow);
+  border-color:var(--dp-yellow);
+  color:var(--dp-ink);
+}
+
+/* Plan price badge: yellow ring instead of pale blue. */
+.dp-price-bubble{border-color:var(--dp-yellow);}
+
+/* Tables: yellow line above the pack pills. */
+.dp-ptable thead th{border-top:3px solid var(--dp-yellow);}
+
+/* Footer / CTA band edge. */
+.dp-cta{border-top:3px solid var(--dp-yellow);}
+
+/* ---------------------------------------------------------------------
+   Membership journey — a meandering dotted trail (as in the brochure)
+   Nodes hop left/right; the text sits on the opposite side and the trail
+   draws itself in yellow as you scroll.
+   --------------------------------------------------------------------- */
+.dp-journey{
+  max-width:940px;
+  margin:0 auto;
+  padding:12px 0 20px;
+  position:relative;
+}
+.dp-journey:before,.dp-journey:after{content:none;}
+
+.dp-jpath{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  overflow:visible;
+  pointer-events:none;
+  z-index:0;
+}
+.dp-jpath .rail{
+  fill:none;
+  stroke:rgba(31,63,195,.34);
+  stroke-width:2.6;
+  stroke-linecap:round;
+  stroke-dasharray:.1 11;
+}
+.dp-jpath .rail-fill{
+  fill:none;
+  stroke:var(--dp-yellow);
+  stroke-width:3.4;
+  stroke-linecap:round;
+  stroke-dasharray:var(--dp-len,0) var(--dp-len,0);
+  stroke-dashoffset:var(--dp-len,0);
+  transition:stroke-dashoffset .15s linear;
+}
+.dp-jpath .rail-tip{
+  fill:var(--dp-yellow);
+  stroke:#fff;
+  stroke-width:1.6;
+  opacity:0;
+  transition:opacity .25s ease;
+}
+.dp-journey.is-live .rail-tip{opacity:1;}
+
+.dp-jstep{
+  position:relative;
+  display:flex;
+  align-items:center;
+  min-height:134px;
+  z-index:1;
+  --tx:50%;
+}
+.dp-jstep--rev{--tx:-50%;}
+
+.dp-jnode{
+  position:absolute;
+  top:50%;
+  right:30%;
+  left:auto;
+  transform:translate(var(--tx),-50%);
+  width:60px;height:60px;
+  z-index:2;
+  transition:background .45s ease, color .45s ease, border-color .45s ease,
+             box-shadow .45s ease, transform .45s ease;
+}
+.dp-jstep--rev .dp-jnode{right:auto;left:30%;}
+
+.dp-jbody{
+  width:64%;
+  margin-right:auto;
+  padding-right:30px;
+  text-align:right;
+  position:relative;
+  z-index:1;
+}
+.dp-jstep--rev .dp-jbody{
+  margin-right:0;
+  margin-left:auto;
+  padding-right:0;
+  padding-left:30px;
+  text-align:left;
+}
+.dp-jbody h3{font-size:18px;margin:0 0 5px;}
+.dp-jbody p{max-width:42ch;margin:0;}
+.dp-jstep:not(.dp-jstep--rev) .dp-jbody p{margin-left:auto;}
+
+@media (prefers-reduced-motion:no-preference){
+  .dp-journey.is-anim .dp-jbody{
+    opacity:0;
+    transform:translateY(16px);
+    transition:opacity .5s ease, transform .5s ease;
+  }
+  .dp-journey.is-anim .dp-jstep.is-lit .dp-jbody{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.dp-jstep.is-lit .dp-jnode{
+  background:var(--dp-yellow);
+  border-color:var(--dp-yellow);
+  color:var(--dp-ink);
+  box-shadow:0 0 0 9px rgba(242,196,0,.16);
+  transform:translate(var(--tx),-50%) scale(1.06);
+}
+
+@media (prefers-reduced-motion:reduce){
+  .dp-jpath .rail-fill,.dp-jpath .rail-tip{display:none;}
+}
+
+/* ---------------------------------------------------------------------
+   Journey on small screens: straight rail on the left, text on the right
+   --------------------------------------------------------------------- */
+@media (max-width:760px){
+  .dp-journey{padding:6px 0 10px;}
+  .dp-jpath{display:none;}
+  .dp-journey:before{
+    content:"";
+    position:absolute;
+    left:25px;top:42px;bottom:42px;
+    border-left:2px dotted rgba(31,63,195,.3);
+  }
+  .dp-jstep{
+    min-height:0;
+    padding:13px 0;
+    --tx:0;
+  }
+  .dp-jstep .dp-jnode,.dp-jstep--rev .dp-jnode{
+    left:0;right:auto;top:18px;
+    transform:none;
+    width:50px;height:50px;
+  }
+  .dp-jnode svg{width:22px;height:22px;}
+  .dp-jstep .dp-jbody,.dp-jstep--rev .dp-jbody{
+    width:auto;
+    margin:0 0 0 74px;
+    padding:0;
+    text-align:left;
+    min-height:50px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+  }
+  .dp-jbody p{margin:0;max-width:none;}
+  .dp-jstep.is-lit .dp-jnode{transform:scale(1.05);}
+}
+
+/* ---------------------------------------------------------------------
+   Showit sections: yellow as a light accent
+   --------------------------------------------------------------------- */
+
+/* Nav links: yellow underline grows in on hover. */
+#header a:not(.se-bd) nav,
+#footer a nav{
+  position:relative;
+  background-image:linear-gradient(var(--dp-yellow),var(--dp-yellow));
+  background-repeat:no-repeat;
+  background-position:0 100%;
+  background-size:0% 2px;
+  transition:background-size .25s ease, color .25s ease;
+}
+#header a:not(.se-bd):hover nav,
+#footer a:hover nav{background-size:100% 2px;}
+
+/* Solid buttons / pills fill yellow on hover. */
+#header a.se-bd,
+.sie-meet-me_1,
+.sie-course-cta_1,
+.sie-image-cta_1{
+  transition:background-color .25s ease, border-color .25s ease, color .25s ease;
+}
+#header a.se-bd:hover,
+.sie-meet-me_1:hover,
+.sie-course-cta_1:hover,
+.sie-image-cta_1:hover{
+  background-color:var(--dp-yellow) !important;
+  border-color:var(--dp-yellow) !important;
+}
+#header a.se-bd:hover nav,
+.sie-meet-me_1:hover nav,
+.sie-course-cta_1:hover nav,
+.sie-image-cta_1:hover nav{color:var(--dp-ink) !important;}
+
+/* Decorative rules above section headings pick up the yellow. */
+.sie-introduction_4 svg.se-line,
+.sie-services-x3_17 svg.se-line,
+.sie-learn-more_10 svg.se-line{stroke:var(--dp-yellow);}
+
+/* Testimonials: yellow index and eyebrow rule on the blue panel. */
+#testimonials .sie-testimonials_2-text:before{
+  content:"";
+  display:inline-block;
+  width:26px;height:2px;
+  background:var(--dp-yellow);
+  vertical-align:middle;
+  margin-right:11px;
+  transform:translateY(-1px);
+}
+#testimonials .se-t[class*="_view-"][class*="_2-text"]{color:var(--dp-yellow);}
+
+/* Footer: yellow top edge, and a soft yellow on social icons. */
+#footer{border-top:3px solid var(--dp-yellow);}
+#site-credit{border-top-color:rgba(242,196,0,.55);}
+.sie-footer_12:hover svg,.sie-footer_13:hover svg,
+.sie-footer_14:hover svg,.sie-footer_15:hover svg{fill:var(--dp-yellow);}
+.sie-footer_12 svg,.sie-footer_13 svg,
+.sie-footer_14 svg,.sie-footer_15 svg{transition:fill .25s ease;}
