@@ -9,10 +9,6 @@
   "use strict";
 
   var NS = "http://www.w3.org/2000/svg";
-  var reduce = false;
-  try {
-    reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  } catch (e) {}
 
   var journeys = Array.prototype.slice.call(document.querySelectorAll(".dp-journey"));
   if (!journeys.length) return;
@@ -57,7 +53,7 @@
       return s.querySelector(".dp-jnode") || s;
     });
     this.built = false;
-    this.anim = !reduce;
+    this.anim = true;
 
     this.svg = svgEl("svg", {
       "class": "dp-jpath",
@@ -115,20 +111,10 @@
     var first = this.relY[0];
     var last = this.relY[this.relY.length - 1];
 
-    // Reduced motion: show the finished trail, no scroll animation.
-    if (!this.anim) {
-      this.steps.forEach(function (step) { step.classList.add("is-lit"); });
-      this.fill.style.strokeDashoffset = "0px";
-      this.fill.style.opacity = 1;
-      var end = this.fill.getPointAtLength(this.len);
-      this.tip.setAttribute("cx", end.x.toFixed(1));
-      this.tip.setAttribute("cy", end.y.toFixed(1));
-      this.tip.style.opacity = 1;
-      return;
-    }
-
+    // The yellow dot rides the path at the vertical centre of the viewport:
+    // the trail starts only once the first node reaches the centre line.
     var vh = window.innerHeight || document.documentElement.clientHeight;
-    var trigger = vh * 0.72;
+    var trigger = vh * 0.5;
     var top = this.root.getBoundingClientRect().top;
     var target = trigger - top;         // in journey coordinates
 

@@ -242,6 +242,29 @@
 #header a:not(.se-bd):hover nav,
 #footer a:hover nav{background-size:100% 2px;}
 
+/* Showit fades nav labels to pale lavender on hover. That reads on the blue
+   cover header, but on the cream inner-page header the label all but
+   disappears. Keep the cobalt label there and let the yellow underline and a
+   one-pixel lift carry the hover instead. */
+#header:has(.sie-header_9 h2) a:not(.se-bd) nav{
+  transition:background-size .25s ease, color .25s ease, transform .25s ease;
+}
+#header:has(.sie-header_9 h2) a:not(.se-bd):hover nav{
+  color:rgba(31,63,195,1) !important;
+  transform:translateY(-1px);
+}
+
+/* The menu toggle is drawn for the blue cover header; on the cream inner-page
+   header its pale lavender icon nearly vanishes. Give it the cobalt ink and a
+   yellow hover. */
+#header:has(.sie-header_9 h2) .sie-header_10 svg{
+  fill:rgba(31,63,195,1);
+  transition:fill .25s ease;
+}
+#header:has(.sie-header_9 h2) .sie-header_10:hover svg{
+  fill:var(--dp-yellow);
+}
+
 /* Solid buttons / pills fill yellow on hover. */
 #header a.se-bd,
 .sie-meet-me_1,
@@ -260,6 +283,20 @@
 .sie-meet-me_1:hover nav,
 .sie-course-cta_1:hover nav,
 .sie-image-cta_1:hover nav{color:var(--dp-ink) !important;}
+
+/* The header CTA is two stacked links: the label, then an empty pill
+   behind it. Hovering either one must fill the pill and darken the label,
+   otherwise the cream label disappears on the yellow fill. The label also
+   needs to sit above the pill, or the opaque fill covers it. */
+#header a:has(+ a.se-bd){z-index:6;}
+#header a.se-bd{z-index:5;}
+#header a:has(+ a.se-bd):hover + a.se-bd,
+#header a.se-bd:hover{
+  background-color:var(--dp-yellow) !important;
+  border-color:var(--dp-yellow) !important;
+}
+#header a:has(+ a.se-bd:hover) nav,
+#header a:has(+ a.se-bd):hover nav{color:var(--dp-ink) !important;}
 
 /* Decorative rules above section headings pick up the yellow. */
 .sie-introduction_4 svg.se-line,

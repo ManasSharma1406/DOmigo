@@ -1,14 +1,14 @@
 /* Header branding: swap Showit's script "Domigo" wordmark for the logo.
    The engine re-renders the header on load, so the wordmark <h2> is hidden and
    the logo is painted as a background on the link that wraps it. */
-.sib-header .sie-header_9{
+.sib-header a.sie-header_9{
   overflow:visible;
   background-image:url("/assets/domigo-logo-blue.png");
   background-repeat:no-repeat;
   background-position:16px center;
   background-size:auto 34px;
 }
-.sib-header .sie-header_9 .sie-header_9-text{
+.sib-header a.sie-header_9 .sie-header_9-text{
   visibility:hidden;
 }
 /* The logo is painted as a background, so it is clipped to the link box.
@@ -23,9 +23,6 @@
     background-position:4px center;
     background-size:auto 56px;
   }
-  /* The desktop header already shows every page, so the mobile menu toggle
-     is redundant (and crowds the larger mark). */
-  .sib-header .sie-header_10{display:none;}
 }
 @media (max-width:768px){
   .sib-header a.sie-header_9{
