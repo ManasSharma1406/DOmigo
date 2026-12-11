@@ -11,8 +11,30 @@
 .sib-header .sie-header_9 .sie-header_9-text{
   visibility:hidden;
 }
+/* The logo is painted as a background, so it is clipped to the link box.
+   Grow the box (and recentre it) to make the mark read larger without
+   changing the header height, and nudge it left of the stage edge. */
+@media (min-width:769px){
+  .sib-header a.sie-header_9{
+    left:94px;
+    top:16px;
+    width:200px;
+    height:56px;
+    background-position:4px center;
+    background-size:auto 56px;
+  }
+  /* The desktop header already shows every page, so the mobile menu toggle
+     is redundant (and crowds the larger mark). */
+  .sib-header .sie-header_10{display:none;}
+}
 @media (max-width:768px){
-  .sib-header .sie-header_9{background-size:auto 23px;background-position:8px center;}
+  .sib-header a.sie-header_9{
+    top:16px;
+    width:140px;
+    height:38px;
+    background-position:6px center;
+    background-size:auto 38px;
+  }
 }
 
 /* Home: drop the "First Time Boarding Your Dog?" guide CTA section.

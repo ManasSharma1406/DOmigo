@@ -285,3 +285,34 @@
 .sie-footer_14:hover svg,.sie-footer_15:hover svg{fill:var(--dp-yellow);}
 .sie-footer_12 svg,.sie-footer_13 svg,
 .sie-footer_14 svg,.sie-footer_15 svg{transition:fill .25s ease;}
+
+/* ---------------------------------------------------------------------
+   Two-column splits: keep the side-by-side layout on 13" laptops.
+   The base sheet collapses .dp-split at 1024px, which is too early.
+   --------------------------------------------------------------------- */
+@media (min-width:901px) and (max-width:1024px){
+  .dp-split,.dp-split--wide{grid-template-columns:1fr 1fr;gap:44px;}
+}
+
+/* Dog packs table: fit four pack columns without a horizontal scrollbar. */
+.dp-ptable{table-layout:fixed;font-size:13px;}
+.dp-ptable th,.dp-ptable td{padding:13px 14px;}
+.dp-ptable td{min-width:0;}
+.dp-ptable thead th:first-child,.dp-ptable tbody th{width:20%;}
+.dp-ptable tbody th{white-space:normal;letter-spacing:.09em;}
+.dp-pack-pill{padding:6px 13px;font-size:10.5px;}
+
+/* Services overview: compact horizontal tiles, yellow edge. */
+.dp-offer-item{
+  flex-direction:row;
+  align-items:center;
+  text-align:left;
+  gap:16px;
+  padding:20px 22px;
+  border-left:3px solid var(--dp-yellow);
+}
+.dp-offer-icon{width:46px;height:46px;flex:0 0 46px;}
+
+/* Plan card buttons: keep "Choose short term" on one line. */
+.dp-plan2 .dp-btn{padding:0 16px;font-size:11px;letter-spacing:.11em;white-space:nowrap;}
+.dp-plan2-save{min-height:38px;}
