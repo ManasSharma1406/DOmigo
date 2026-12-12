@@ -10,6 +10,46 @@
 
   var NS = "http://www.w3.org/2000/svg";
 
+  /* -------------------------------------------------------------------
+     Page hand-off: blur + lift the current page, then let the next page
+     settle in. The entry animation is pure CSS so it runs from first paint;
+     this only intercepts same-site HTML links and delays the jump by the
+     length of the exit animation.
+     ------------------------------------------------------------------- */
+  function pageHref(a) {
+    var href = a.getAttribute("href");
+    if (!href) return null;
+    if (a.target && a.target !== "_self") return null;
+    if (a.hasAttribute("download")) return null;
+    if (/^(#|mailto:|tel:|javascript:)/i.test(href)) return null;
+    var url;
+    try { url = new URL(href, location.href); } catch (e) { return null; }
+    if (url.origin !== location.origin) return null;
+    if (!/\.html?$/i.test(url.pathname)) return null;
+    if (url.pathname === location.pathname && url.search === location.search) return null;
+    return url.href;
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+    if (!a) return;
+    var href = pageHref(a);
+    if (!href) return;
+    e.preventDefault();
+    document.body.classList.add("is-page-leaving");
+    setTimeout(function () {
+      if (document.body.classList.contains("is-page-leaving")) {
+        document.body.classList.remove("is-page-leaving");
+      }
+    }, 1400);
+    setTimeout(function () { location.href = href; }, 330);
+  }, true);
+
+  window.addEventListener("pageshow", function () {
+    document.body.classList.remove("is-page-leaving");
+  });
+
   var journeys = Array.prototype.slice.call(document.querySelectorAll(".dp-journey"));
   if (!journeys.length) return;
 

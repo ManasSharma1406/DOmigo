@@ -353,3 +353,55 @@
 /* Plan card buttons: keep "Choose short term" on one line. */
 .dp-plan2 .dp-btn{padding:0 16px;font-size:11px;letter-spacing:.11em;white-space:nowrap;}
 .dp-plan2-save{min-height:38px;}
+
+/* ---------------------------------------------------------------------
+   Page switching: the outgoing page lifts and blurs away, the next one
+   settles back into focus. The veil is viewport-sized so long pages stay
+   cheap; the shift rides #si-sp, which has no sticky/fixed children.
+   --------------------------------------------------------------------- */
+@keyframes dp-page-in{
+  from{opacity:.45;transform:translateY(14px) scale(.994);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
+@keyframes dp-veil-in{
+  from{
+    opacity:1;
+    background-color:rgba(242,240,231,.32);
+    -webkit-backdrop-filter:blur(13px);
+    backdrop-filter:blur(13px);
+  }
+  to{
+    opacity:0;
+    background-color:rgba(242,240,231,0);
+    -webkit-backdrop-filter:blur(0);
+    backdrop-filter:blur(0);
+  }
+}
+#si-sp{animation:dp-page-in .55s cubic-bezier(.22,.61,.36,1);}
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  pointer-events:none;
+  opacity:0;
+  background-color:rgba(242,240,231,0);
+  -webkit-backdrop-filter:blur(0);
+  backdrop-filter:blur(0);
+  animation:dp-veil-in .55s ease-out;
+}
+body.is-page-leaving #si-sp{
+  animation:none;
+  opacity:.45;
+  transform:translateY(-14px) scale(.994);
+  transition:opacity .32s ease, transform .34s cubic-bezier(.4,0,.2,1);
+}
+body.is-page-leaving::after{
+  animation:none;
+  opacity:1;
+  background-color:rgba(242,240,231,.3);
+  -webkit-backdrop-filter:blur(13px);
+  backdrop-filter:blur(13px);
+  transition:opacity .3s ease, background-color .3s ease,
+             -webkit-backdrop-filter .34s ease, backdrop-filter .34s ease;
+}
