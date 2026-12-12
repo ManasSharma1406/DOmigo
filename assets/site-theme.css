@@ -360,8 +360,8 @@
    cheap; the shift rides #si-sp, which has no sticky/fixed children.
    --------------------------------------------------------------------- */
 @keyframes dp-page-in{
-  from{opacity:.45;transform:translateY(14px) scale(.994);}
-  to{opacity:1;transform:translateY(0) scale(1);}
+  from{opacity:.45;transform:translateY(14px);}
+  to{opacity:1;transform:translateY(0);}
 }
 @keyframes dp-veil-in{
   from{
@@ -393,7 +393,7 @@ body::after{
 body.is-page-leaving #si-sp{
   animation:none;
   opacity:.45;
-  transform:translateY(-14px) scale(.994);
+  transform:translateY(-14px);
   transition:opacity .32s ease, transform .34s cubic-bezier(.4,0,.2,1);
 }
 body.is-page-leaving::after{

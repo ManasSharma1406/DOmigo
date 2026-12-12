@@ -226,5 +226,14 @@
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () { relayout(); onScroll(); });
   }
+  var pageWrap = document.getElementById("si-sp");
+  if (pageWrap) {
+    pageWrap.addEventListener("animationend", function (e) {
+      if (e.target === pageWrap && e.animationName === "dp-page-in") {
+        relayout();
+        onScroll();
+      }
+    });
+  }
   onScroll();
 })();
