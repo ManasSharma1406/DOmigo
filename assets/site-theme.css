@@ -581,3 +581,229 @@ body.is-page-leaving::after{
     filter:blur(0);
   }
 }
+
+/* ---------------------------------------------------------------------
+   Dog packs comparison table (membership, phone layout)
+   Particulars column stays pinned; one pack column is shown at a time.
+   pack-table.js adds .is-scrollable when the table actually overflows.
+   --------------------------------------------------------------------- */
+.dp-ptable-shell{position:relative;}
+.dp-ptable-guide,.dp-ptable-controls{display:none;}
+
+@media (max-width:768px){
+  .dp-ptable-shell.is-scrollable .dp-ptable-guide{
+    display:flex;
+    align-items:flex-end;
+    justify-content:flex-end;
+    gap:1px;
+    margin:0 0 4px auto;
+    max-width:100%;
+  }
+  .dp-guide-mascot{
+    flex:0 0 42px;
+    width:42px;
+    height:42px;
+    display:block;
+    animation:dp-dog-bob 2.4s ease-in-out infinite;
+  }
+  .dp-guide-mascot svg{width:100%;height:100%;display:block;overflow:visible;}
+  .dp-dog-ear{transform-box:fill-box;transform-origin:50% 10%;}
+  .dp-dog-ear--l{animation:dp-dog-ear-l 2.4s ease-in-out infinite;}
+  .dp-dog-ear--r{animation:dp-dog-ear-r 2.4s ease-in-out infinite;}
+  .dp-dog-eye{transform-box:fill-box;transform-origin:center;animation:dp-dog-blink 4.2s ease-in-out infinite;}
+  .dp-guide-bubble{
+    position:relative;
+    display:inline-block;
+    background:#f2c400;
+    color:#1f3fc3;
+    border:1.5px solid #1f3fc3;
+    border-radius:14px 14px 4px 14px;
+    padding:7px 10px;
+    font-size:10.5px;
+    line-height:1.4;
+    font-weight:600;
+    letter-spacing:.01em;
+    box-shadow:2px 2px 0 rgba(31,63,195,.18);
+  }
+  .dp-guide-bubble strong{
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    font-size:9.5px;
+  }
+  .dp-guide-arrow{
+    display:inline-block;
+    font-weight:800;
+    animation:dp-guide-nudge 1.4s ease-in-out infinite;
+  }
+  @keyframes dp-dog-bob{
+    0%,100%{transform:translateY(0) rotate(-2deg);}
+    50%{transform:translateY(-3px) rotate(2deg);}
+  }
+  @keyframes dp-dog-ear-l{
+    0%,100%{transform:rotate(0);}
+    50%{transform:rotate(-9deg);}
+  }
+  @keyframes dp-dog-ear-r{
+    0%,100%{transform:rotate(0);}
+    50%{transform:rotate(9deg);}
+  }
+  @keyframes dp-dog-blink{
+    0%,94%,100%{transform:scaleY(1);}
+    96%,98%{transform:scaleY(.12);}
+  }
+  @keyframes dp-guide-nudge{
+    0%,100%{transform:translateX(0);}
+    50%{transform:translateX(3px);}
+  }
+
+  .dp-ptable-shell .dp-ptable-wrap{
+    overflow-x:auto;
+    overflow-y:hidden;
+    scrollbar-width:none;
+    -ms-overflow-style:none;
+    scroll-snap-type:x mandatory;
+    scroll-padding-left:98px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .dp-ptable-shell .dp-ptable-wrap::-webkit-scrollbar{display:none;}
+  .dp-ptable-shell table.dp-ptable{
+    border-collapse:separate;
+    border-spacing:0;
+    table-layout:fixed;
+    width:762px;
+    min-width:762px;
+    font-size:13px;
+  }
+  .dp-ptable-shell .dp-ptable th,
+  .dp-ptable-shell .dp-ptable td{padding:13px 12px;}
+  .dp-ptable-shell .dp-ptable th:first-child{
+    width:98px;
+    min-width:98px;
+    max-width:98px;
+  }
+  .dp-ptable-shell .dp-ptable thead th:not(:first-child),
+  .dp-ptable-shell .dp-ptable td{
+    width:166px;
+    min-width:166px;
+    max-width:166px;
+    scroll-snap-align:start;
+  }
+  .dp-ptable-shell .dp-ptable thead th:first-child,
+  .dp-ptable-shell .dp-ptable tbody th{
+    position:sticky;
+    left:0;
+    white-space:normal;
+    opacity:1;
+    background:#f2f0e7;
+    box-shadow:inset -1px 0 0 rgba(31,63,195,.16), 8px 0 12px -10px rgba(10,20,80,.32);
+  }
+  .dp-ptable-shell .dp-ptable thead th:first-child{
+    z-index:4;
+    vertical-align:middle;
+    font-weight:600;
+    font-size:12.5px;
+    padding:12px 6px 12px 8px;
+  }
+  .dp-ptable-shell .dp-ptable tbody th{
+    z-index:3;
+    color:rgba(31,63,195,.76);
+    font-size:9.5px;
+    letter-spacing:.03em;
+    line-height:1.4;
+    padding:12px 6px 12px 8px;
+  }
+  .dp-ptable-shell .dp-ptable thead th:not(:first-child){background:#f2f0e7;}
+  .dp-ptable-shell .dp-ptable td{line-height:1.45;}
+
+  .dp-ptable-shell.is-scrollable .dp-ptable-controls{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-top:14px;
+    padding:0 2px;
+  }
+  .dp-ptable-status{
+    display:flex;
+    align-items:center;
+    gap:9px;
+    min-width:0;
+  }
+  .dp-ptable-dots{display:flex;align-items:center;gap:5px;flex:0 0 auto;}
+  .dp-ptable-dots i{
+    display:block;
+    width:6px;
+    height:6px;
+    border-radius:999px;
+    background:rgba(31,63,195,.22);
+    transition:width .3s ease, background-color .3s ease;
+  }
+  .dp-ptable-dots i.is-on{width:18px;background:var(--dot,#1f3fc3);}
+  .dp-ptable-now{
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.09em;
+    text-transform:uppercase;
+    color:#1f3fc3;
+    white-space:nowrap;
+  }
+  .dp-ptable-now small{
+    font-size:10px;
+    font-weight:600;
+    letter-spacing:.04em;
+    opacity:.65;
+    margin-left:4px;
+  }
+  .dp-ptable-next{
+    position:relative;
+    flex:0 0 48px;
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    border:0;
+    background:#1f3fc3;
+    color:#f2c400;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    cursor:pointer;
+    box-shadow:0 5px 14px rgba(31,63,195,.28);
+    -webkit-tap-highlight-color:transparent;
+    transition:transform .18s ease, background-color .18s ease;
+  }
+  .dp-ptable-next:active{transform:scale(.92);background:#1733a8;}
+  .dp-ptable-arrow{
+    width:24px;
+    height:24px;
+    display:block;
+    animation:dp-ptable-arrow-nudge 2.4s ease-in-out infinite;
+  }
+  @keyframes dp-ptable-arrow-nudge{
+    0%,100%{transform:translateX(0);}
+    50%{transform:translateX(3px);}
+  }
+  .dp-ptable-ring{
+    position:absolute;
+    inset:-6px;
+    width:60px;
+    height:60px;
+    transform:rotate(-90deg);
+    pointer-events:none;
+  }
+  .dp-ptable-ring circle{fill:none;stroke-width:3;}
+  .dp-ptable-ring-track{stroke:rgba(31,63,195,.16);}
+  .dp-ptable-ring-bar{
+    stroke:#f2c400;
+    stroke-linecap:round;
+    stroke-dasharray:163.36;
+    stroke-dashoffset:0;
+    animation:dp-ptable-count 10s linear forwards;
+  }
+  .dp-ptable-shell.is-paused .dp-ptable-ring-bar{animation-play-state:paused;}
+  @keyframes dp-ptable-count{
+    from{stroke-dashoffset:0;}
+    to{stroke-dashoffset:163.36;}
+  }
+}

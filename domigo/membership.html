@@ -1485,6 +1485,7 @@ html.d {background-color:rgba(231,229,216,1);}
 <link rel="stylesheet" href="/assets/nav-logo.css">
 <link rel="stylesheet" href="/assets/site-theme.css">
 <script src="/assets/site-motion.js" defer></script>
+<script src="/assets/pack-table.js" defer></script>
 </head>
   <body>
     
@@ -1551,7 +1552,22 @@ html.d {background-color:rgba(231,229,216,1);}
       <h2 class="dp-h2">Four packs. One right fit for your dog.</h2>
       <p>Packs are redesigned keeping all the comfort and safety in mind, so every dog plays with dogs that match their energy.</p>
     </div>
-    <div class="dp-ptable-wrap">
+    <div class="dp-ptable-shell">
+<div class="dp-ptable-guide" aria-hidden="true">
+  <span class="dp-guide-mascot">
+    <svg viewBox="0 0 64 64" focusable="false">
+      <g class="dp-dog-ear dp-dog-ear--l"><path d="M20 20C11 12 5 22 11 36c3-5 5-9 11-10Z" fill="#1f3fc3"/></g>
+      <g class="dp-dog-ear dp-dog-ear--r"><path d="M44 20c9-8 15 2 9 16-3-5-5-9-11-10Z" fill="#1f3fc3"/></g>
+      <circle cx="32" cy="34" r="19" fill="#f2c400" stroke="#1f3fc3" stroke-width="2.5"/>
+      <ellipse class="dp-dog-eye" cx="25" cy="31" rx="2.4" ry="3" fill="#1f3fc3"/>
+      <ellipse class="dp-dog-eye" cx="39" cy="31" rx="2.4" ry="3" fill="#1f3fc3"/>
+      <ellipse cx="32" cy="37.5" rx="4" ry="3" fill="#1f3fc3"/>
+      <path d="M32 40.5v3M32 43.5c-2.5 3-6 2.5-8 .5M32 43.5c2.5 3 6 2.5 8 .5" fill="none" stroke="#1f3fc3" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>
+  </span>
+  <span class="dp-guide-bubble"><strong>Please wait</strong> &mdash; packs change every 10s, or tap the arrow button to see each one.</span>
+</div>
+<div class="dp-ptable-wrap" tabindex="0" role="region" aria-label="Dog pack comparison table, one pack at a time">
 <table class="dp-ptable">
   <thead>
     <tr>
@@ -1568,6 +1584,22 @@ html.d {background-color:rgba(231,229,216,1);}
     <tr><th scope="row">Breed example</th><td>Labrador, Golden Retriever, German Shepherd, Indie, Husky</td><td>Lhasa Apso, Shih Tzu, Pomeranian, Indie, Chow Chow</td><td>Can be of any breed</td><td>Can be of any breed</td></tr>
   </tbody>
 </table></div>
+<div class="dp-ptable-controls">
+  <div class="dp-ptable-status">
+    <span class="dp-ptable-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="dp-ptable-now" aria-live="polite">Green pack <small>1 / 4</small></span>
+  </div>
+  <button type="button" class="dp-ptable-next" aria-label="Show next pack">
+    <svg class="dp-ptable-ring" viewBox="0 0 56 56" aria-hidden="true">
+      <circle class="dp-ptable-ring-track" cx="28" cy="28" r="26"></circle>
+      <circle class="dp-ptable-ring-bar" cx="28" cy="28" r="26"></circle>
+    </svg>
+    <svg class="dp-ptable-arrow" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 12h13M12.5 6.5 18 12l-5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+</div>
+</div>
     <p class="dp-note">Not sure which pack your dog belongs to? Our team assesses every dog on their first visit — no guesswork, no forced mixing.</p>
   </div>
 </section>
