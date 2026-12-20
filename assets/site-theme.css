@@ -303,6 +303,15 @@
 .sie-services-x3_17 svg.se-line,
 .sie-learn-more_10 svg.se-line{stroke:var(--dp-yellow);}
 
+/* Home "Thriving In Compatible Packs" (Showit learn-more): the phone
+   canvas sets the title at 50px inside a 138px box whose bottom already
+   sits 17px below the paragraph's top, so the third line lands on the
+   copy. Trim the title a little and push the paragraph clear of it. */
+@media (max-width:768px){
+  .m .sie-learn-more_9-text{font-size:41px;line-height:1.02;}
+  .m .sie-learn-more_8{top:247px;}
+}
+
 /* Testimonials: yellow index and eyebrow rule on the blue panel.
    Name the three index elements explicitly. A wildcard `_2-text` match also
    caught `view-2_2`, which is the second review's quote, and painted it yellow
@@ -409,4 +418,166 @@ body.is-page-leaving::after{
   backdrop-filter:blur(13px);
   transition:opacity .3s ease, background-color .3s ease,
              -webkit-backdrop-filter .34s ease, backdrop-filter .34s ease;
+}
+
+/* ---------------------------------------------------------------------
+   Phone-only motion layer
+   Everything below is scoped to max-width:768px and the html.dp-motion
+   class that site-motion.js adds only on the phone layout. Desktop keeps
+   its hover states and stays still.
+   --------------------------------------------------------------------- */
+@media (max-width:768px){
+  /* --- tap ripple on pressable dp components --- */
+  html.dp-motion .dp-btn,
+  html.dp-motion .dp-card,
+  html.dp-motion .dp-offer-item,
+  html.dp-motion .dp-plan2,
+  html.dp-motion .dp-pack,
+  html.dp-motion .dp-event,
+  html.dp-motion .dp-member,
+  html.dp-motion .dp-shot,
+  html.dp-motion .dp-faq summary{
+    position:relative;
+    overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .dp-ripple{
+    position:absolute;
+    border-radius:50%;
+    pointer-events:none;
+    background:radial-gradient(circle,
+      rgba(242,196,0,.62) 0%,
+      rgba(242,196,0,.32) 52%,
+      rgba(242,196,0,0) 72%);
+    transform:translate(-50%,-50%) scale(0);
+    opacity:.95;
+    animation:dp-ripple .55s ease-out forwards;
+  }
+  @keyframes dp-ripple{
+    to{transform:translate(-50%,-50%) scale(1);opacity:0;}
+  }
+
+  /* press-down feedback: dip + yellow wash */
+  html.dp-motion .dp-btn,
+  html.dp-motion .dp-plan2,
+  html.dp-motion .dp-pack,
+  html.dp-motion .dp-event,
+  html.dp-motion .dp-member,
+  html.dp-motion .dp-shot,
+  html.dp-motion .dp-faq summary{
+    transition:transform .18s ease, background-color .18s ease,
+               border-color .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  html.dp-motion .dp-btn:active{
+    transform:scale(.965);
+    background:var(--dp-yellow);
+    border-color:var(--dp-yellow);
+    color:var(--dp-ink);
+  }
+  html.dp-motion .dp a.dp-btn--solid:active{
+    background:var(--dp-yellow);
+    border-color:var(--dp-yellow);
+    color:var(--dp-ink);
+  }
+  html.dp-motion .dp-card:active,
+  html.dp-motion .dp-plan2:active,
+  html.dp-motion .dp-pack:active,
+  html.dp-motion .dp-event:active,
+  html.dp-motion .dp-member:active,
+  html.dp-motion .dp-shot:active{
+    transform:scale(.98);
+  }
+  html.dp-motion .dp-offer-item:active{
+    transform:scale(.97);
+    background:#fffbeb;
+    border-color:var(--dp-yellow);
+  }
+  html.dp-motion .dp-faq summary:active{
+    color:var(--dp-yellow);
+    transform:translateX(3px);
+  }
+
+  /* Showit links, pills, sliders and footer icons on touch */
+  html.dp-motion #header a:active nav,
+  html.dp-motion #footer a:active nav{
+    color:var(--dp-yellow) !important;
+  }
+  html.dp-motion .sie-meet-me_1,
+  html.dp-motion .sie-course-cta_1,
+  html.dp-motion .sie-image-cta_1,
+  html.dp-motion #header a.se-bd{
+    transition:background-color .2s ease, border-color .2s ease,
+               transform .18s ease;
+  }
+  html.dp-motion .sie-meet-me_1:active,
+  html.dp-motion .sie-course-cta_1:active,
+  html.dp-motion .sie-image-cta_1:active,
+  html.dp-motion #header a.se-bd:active,
+  html.dp-motion #header a:has(+ a.se-bd):active + a.se-bd{
+    background-color:var(--dp-yellow) !important;
+    border-color:var(--dp-yellow) !important;
+    transform:scale(.96);
+  }
+  html.dp-motion #header a:has(+ a.se-bd):active nav,
+  html.dp-motion #header a:has(+ a.se-bd:active) nav{
+    color:var(--dp-ink) !important;
+  }
+  html.dp-motion .sie-testimonials_0 .se-icon,
+  html.dp-motion .sie-testimonials_1 .se-icon{
+    transition:transform .18s ease;
+  }
+  html.dp-motion .sie-testimonials_0:active .se-icon,
+  html.dp-motion .sie-testimonials_1:active .se-icon{
+    transform:scale(.86);
+  }
+  html.dp-motion .sie-footer_12:active svg,
+  html.dp-motion .sie-footer_13:active svg,
+  html.dp-motion .sie-footer_14:active svg,
+  html.dp-motion .sie-footer_15:active svg{
+    fill:var(--dp-yellow);
+  }
+  html.dp-motion #mobile-menu a nav{
+    transition:transform .18s ease, color .18s ease;
+  }
+  html.dp-motion #mobile-menu a:active nav{
+    color:var(--dp-yellow) !important;
+    transform:translateX(5px);
+  }
+
+  /* --- scroll-triggered text reveals --- */
+  html.dp-motion .dp-reveal{
+    opacity:0;
+    transform:translateY(20px);
+    filter:blur(7px);
+    transition:opacity .62s cubic-bezier(.22,.61,.36,1) calc(var(--dp-stagger,0) * 1ms),
+               transform .72s cubic-bezier(.22,.61,.36,1) calc(var(--dp-stagger,0) * 1ms),
+               filter .62s ease calc(var(--dp-stagger,0) * 1ms);
+    will-change:opacity, transform, filter;
+  }
+  html.dp-motion .dp-reveal.is-inview{
+    opacity:1;
+    transform:none;
+    filter:blur(0);
+  }
+  html.dp-motion .dp-words .dp-word{
+    display:inline-block;
+    overflow:hidden;
+    vertical-align:top;
+    padding-bottom:.1em;
+    margin-bottom:-.1em;
+  }
+  html.dp-motion .dp-words .dp-word-i{
+    display:inline-block;
+    opacity:0;
+    transform:translateY(112%) rotate(2deg);
+    filter:blur(5px);
+    transition:opacity .55s ease calc(var(--dp-w,0) * 1ms),
+               transform .72s cubic-bezier(.2,.7,.2,1) calc(var(--dp-w,0) * 1ms),
+               filter .55s ease calc(var(--dp-w,0) * 1ms);
+  }
+  html.dp-motion .dp-words.is-inview .dp-word-i{
+    opacity:1;
+    transform:none;
+    filter:blur(0);
+  }
 }

@@ -50,6 +50,160 @@
     document.body.classList.remove("is-page-leaving");
   });
 
+  /* -------------------------------------------------------------------
+     Phone-only motion: tap ripples on pressable components and soft
+     scroll-in text reveals. Gated on the phone layout (<= 768px) and
+     torn down when the viewport widens, so desktop stays untouched.
+     ------------------------------------------------------------------- */
+  (function () {
+    var mq = window.matchMedia("(max-width: 768px)");
+    var root = document.documentElement;
+    var PRESS_SEL = ".dp-btn, .dp-card, .dp-offer-item, .dp-plan2, .dp-pack, " +
+                    ".dp-event, .dp-member, .dp-shot, .dp-faq summary";
+    var observer = null;
+    var records = [];
+    var listening = false;
+
+    function onPointerDown(e) {
+      if (!mq.matches) return;
+      var el = e.target && e.target.closest ? e.target.closest(PRESS_SEL) : null;
+      if (!el) return;
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      var size = Math.max(r.width, r.height) * 1.9;
+      var span = document.createElement("span");
+      span.className = "dp-ripple";
+      span.style.width = span.style.height = size + "px";
+      span.style.left = (e.clientX - r.left) + "px";
+      span.style.top = (e.clientY - r.top) + "px";
+      el.appendChild(span);
+      var remove = function () {
+        if (span.parentNode) span.parentNode.removeChild(span);
+      };
+      span.addEventListener("animationend", remove);
+      setTimeout(remove, 800);
+    }
+
+    function skip(el) {
+      return !!el.closest("#testimonials, #mobile-menu, #desktop-slide-menu, #pop-up");
+    }
+
+    function splitWords(el) {
+      var original = el.innerHTML;
+      var words = 0;
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null, false);
+      var nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function (node) {
+        var text = node.nodeValue;
+        if (!text || !text.trim()) return;
+        var frag = document.createDocumentFragment();
+        text.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (!part.trim()) {
+            frag.appendChild(document.createTextNode(part));
+            return;
+          }
+          var word = document.createElement("span");
+          word.className = "dp-word";
+          var inner = document.createElement("span");
+          inner.className = "dp-word-i";
+          inner.textContent = part;
+          inner.style.setProperty("--dp-w", String(Math.min(words, 12) * 42));
+          word.appendChild(inner);
+          frag.appendChild(word);
+          words++;
+        });
+        node.parentNode.replaceChild(frag, node);
+      });
+      return original;
+    }
+
+    function buildTargets() {
+      var seen = [];
+      var targets = [];
+      function add(el, kind) {
+        if (!el || seen.indexOf(el) !== -1) return;
+        if (!(el.textContent || "").trim()) return;
+        if (skip(el)) return;
+        seen.push(el);
+        targets.push({ el: el, kind: kind });
+      }
+      var headings = document.querySelectorAll(".dp-h1, .dp-h2");
+      for (var i = 0; i < headings.length; i++) add(headings[i], "split");
+      var fades = document.querySelectorAll(".dp-eyebrow, .dp-lead, .dp-section-head > p, .dp-cta > p, .dp-cta > small");
+      for (var j = 0; j < fades.length; j++) add(fades[j], "fade");
+      if (mq.matches) {
+        var titles = document.querySelectorAll("#si-sp .se-t.st-m-title");
+        for (var k = 0; k < titles.length; k++) add(titles[k], "fade");
+      }
+      return targets;
+    }
+
+    function enable() {
+      if (listening) return;
+      listening = true;
+      root.classList.add("dp-motion");
+      document.addEventListener("pointerdown", onPointerDown, { passive: true });
+
+      if (!("IntersectionObserver" in window)) return;
+      var targets = buildTargets();
+      observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-inview");
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+
+      var fadeIndex = new WeakMap();
+      targets.forEach(function (t) {
+        var el = t.el;
+        var rec = { el: el, kind: t.kind, original: null };
+        if (t.kind === "split") {
+          rec.original = splitWords(el);
+          el.classList.add("dp-words");
+        } else {
+          var parent = el.parentElement;
+          var n = fadeIndex.get(parent) || 0;
+          fadeIndex.set(parent, n + 1);
+          el.style.setProperty("--dp-stagger", String(Math.min(n, 4) * 80));
+          el.classList.add("dp-reveal");
+        }
+        records.push(rec);
+        observer.observe(el);
+      });
+    }
+
+    function disable() {
+      if (!listening) return;
+      listening = false;
+      root.classList.remove("dp-motion");
+      document.removeEventListener("pointerdown", onPointerDown, { passive: true });
+      if (observer) { observer.disconnect(); observer = null; }
+      records.forEach(function (rec) {
+        rec.el.classList.remove("dp-reveal", "dp-words", "is-inview");
+        rec.el.style.removeProperty("--dp-stagger");
+        if (rec.kind === "split") rec.el.innerHTML = rec.original;
+      });
+      records = [];
+      var ripples = document.querySelectorAll(".dp-ripple");
+      for (var i = 0; i < ripples.length; i++) {
+        if (ripples[i].parentNode) ripples[i].parentNode.removeChild(ripples[i]);
+      }
+    }
+
+    function sync() {
+      if (mq.matches) enable(); else disable();
+    }
+
+    if (mq.addEventListener) mq.addEventListener("change", sync);
+    else if (mq.addListener) mq.addListener(sync);
+    window.addEventListener("load", sync);
+    sync();
+  })();
+
   var journeys = Array.prototype.slice.call(document.querySelectorAll(".dp-journey"));
   if (!journeys.length) return;
 
