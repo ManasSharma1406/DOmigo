@@ -319,6 +319,7 @@
 table.dp-ptable{border-collapse:collapse;width:100%;min-width:780px;font-size:13.5px;}
 .dp-ptable th,.dp-ptable td{padding:14px 16px;text-align:left;vertical-align:top;border-bottom:1px solid rgba(31,63,195,.14);}
 .dp-ptable thead th{border-bottom:2px solid #1f3fc3;vertical-align:middle;background:#f2f0e7;}
+.dp-ptable thead th:not(:first-child){text-align:center;}
 .dp-ptable tbody th{
   font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.72;font-weight:700;
   white-space:nowrap;background:#f2f0e7;position:sticky;left:0;z-index:1;

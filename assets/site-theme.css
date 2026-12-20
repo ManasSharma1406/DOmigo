@@ -68,9 +68,6 @@
 /* Plan price badge: yellow ring instead of pale blue. */
 .dp-price-bubble{border-color:var(--dp-yellow);}
 
-/* Tables: yellow line above the pack pills. */
-.dp-ptable thead th{border-top:3px solid var(--dp-yellow);}
-
 /* Footer / CTA band edge. */
 .dp-cta{border-top:3px solid var(--dp-yellow);}
 
