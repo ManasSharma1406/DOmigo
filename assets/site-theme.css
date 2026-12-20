@@ -303,7 +303,10 @@
 .sie-services-x3_17 svg.se-line,
 .sie-learn-more_10 svg.se-line{stroke:var(--dp-yellow);}
 
-/* Testimonials: yellow index and eyebrow rule on the blue panel. */
+/* Testimonials: yellow index and eyebrow rule on the blue panel.
+   Name the three index elements explicitly. A wildcard `_2-text` match also
+   caught `view-2_2`, which is the second review's quote, and painted it yellow
+   while the index numbers stayed cream. */
 #testimonials .sie-testimonials_2-text:before{
   content:"";
   display:inline-block;
@@ -313,7 +316,9 @@
   margin-right:11px;
   transform:translateY(-1px);
 }
-#testimonials .se-t[class*="_view-"][class*="_2-text"]{color:var(--dp-yellow);}
+#testimonials .se-t.sie-testimonials_view-1_2-text,
+#testimonials .se-t.sie-testimonials_view-2_3-text,
+#testimonials .se-t.sie-testimonials_view-3_2-text{color:var(--dp-yellow);}
 
 /* Footer: yellow top edge, and a soft yellow on social icons. */
 #footer{border-top:3px solid var(--dp-yellow);}
