@@ -51,6 +51,120 @@
   });
 
   /* -------------------------------------------------------------------
+     Smooth scrolling
+     In-page anchor links glide to their section. On desktop, mouse-wheel
+     and trackpad scrolling follows an eased target so the page settles
+     smoothly instead of stepping. Touch layouts keep native inertial
+     scrolling. Runs regardless of reduced-motion preference because the
+     smooth scroll was explicitly requested.
+     ------------------------------------------------------------------- */
+  (function () {
+    var desktop = window.matchMedia("(min-width: 769px)");
+    var targetY = 0;
+    var running = false;
+    var rafId = 0;
+
+    function scroller() {
+      return document.scrollingElement || document.documentElement;
+    }
+    function maxScroll() {
+      return Math.max(0, scroller().scrollHeight - window.innerHeight);
+    }
+    function enabled() {
+      return desktop.matches;
+    }
+    function stopWheel() {
+      running = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      targetY = scroller().scrollTop;
+    }
+    function tick() {
+      if (!running) return;
+      var se = scroller();
+      targetY = Math.max(0, Math.min(maxScroll(), targetY));
+      var diff = targetY - se.scrollTop;
+      if (Math.abs(diff) < 0.5) {
+        se.scrollTop = targetY;
+        running = false;
+        rafId = 0;
+        return;
+      }
+      se.scrollTop += diff * 0.18;
+      rafId = requestAnimationFrame(tick);
+    }
+    function smoothTo(y) {
+      stopWheel();
+      targetY = Math.max(0, Math.min(maxScroll(), y));
+      if (!running) {
+        running = true;
+        rafId = requestAnimationFrame(tick);
+      }
+    }
+
+    window.addEventListener("wheel", function (e) {
+      if (!enabled() || e.defaultPrevented || e.ctrlKey) return;
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      var node = e.target;
+      while (node && node !== document.body && node !== document.documentElement) {
+        if (node.nodeType === 1) {
+          var style = window.getComputedStyle(node);
+          if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight + 1) return;
+        }
+        node = node.parentNode;
+      }
+      var delta = e.deltaY;
+      if (e.deltaMode === 1) delta *= 40;
+      else if (e.deltaMode === 2) delta *= window.innerHeight;
+      if (!delta) return;
+      e.preventDefault();
+      var se = scroller();
+      if (!running) targetY = se.scrollTop;
+      targetY = Math.max(0, Math.min(maxScroll(), targetY + delta));
+      if (!running) {
+        running = true;
+        rafId = requestAnimationFrame(tick);
+      }
+    }, { passive: false });
+
+    ["keydown", "pointerdown", "touchstart"].forEach(function (evt) {
+      window.addEventListener(evt, function () {
+        if (running) stopWheel();
+      }, { passive: true });
+    });
+    window.addEventListener("resize", function () {
+      if (running) targetY = Math.max(0, Math.min(maxScroll(), targetY));
+    });
+
+    function onPrefChange() {
+      if (!enabled()) stopWheel();
+    }
+    if (desktop.addEventListener) desktop.addEventListener("change", onPrefChange);
+    else if (desktop.addListener) desktop.addListener(onPrefChange);
+
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+      if (!a) return;
+      if (a.target && a.target !== "_self") return;
+      var href = a.getAttribute("href");
+      if (!href || href.length < 2) return;
+      var id = href.slice(1);
+      try { id = decodeURIComponent(id); } catch (err) {}
+      var target = document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      var se = scroller();
+      var top = target.getBoundingClientRect().top + se.scrollTop - 16;
+      smoothTo(Math.max(0, top));
+      if (history.pushState) history.pushState(null, "", "#" + id);
+      else location.hash = id;
+    });
+  })();
+
+  /* -------------------------------------------------------------------
      Phone-only motion: tap ripples on pressable components and soft
      scroll-in text reveals. Gated on the phone layout (<= 768px) and
      torn down when the viewport widens, so desktop stays untouched.
