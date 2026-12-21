@@ -22,6 +22,71 @@
 /* Yellow hairline under the announcement bar. */
 .sib-banner{border-bottom:2px solid var(--dp-yellow);}
 
+/* Home cover: frosted top nav bar over the hero video (home page only). */
+.dp-home .sib-header::before{
+  content:"";
+  position:absolute;
+  left:0;right:0;top:0;
+  height:71px;
+  background:rgba(18,34,112,.30);
+  -webkit-backdrop-filter:blur(16px) saturate(1.15);
+  backdrop-filter:blur(16px) saturate(1.15);
+  border-bottom:1px solid rgba(253,242,232,.14);
+  pointer-events:none;
+  z-index:-1;
+}
+@media (min-width:769px){
+  .dp-home .sib-header::before{height:89px;}
+}
+
+/* Home hero: full-bleed background video, blue brand logo and tagline. */
+.dp-home .sib-title .ss-bg{overflow:hidden;}
+.dp-home .sib-title .ss-bg::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background:
+    radial-gradient(ellipse 88% 44% at 50% 58%, rgba(247,246,238,.60) 0%, rgba(247,246,238,.40) 48%, rgba(247,246,238,.10) 80%, rgba(247,246,238,0) 100%),
+    linear-gradient(180deg, rgba(247,246,238,.10) 0%, rgba(247,246,238,.20) 100%);
+}
+.dp-hero-video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center 48%;
+  z-index:0;
+  pointer-events:none;
+}
+.dp-home #title .sc{position:relative;z-index:2;}
+.dp-hero-logo{
+  position:absolute;
+  left:50%;
+  top:54%;
+  transform:translate(-50%,-50%);
+  width:76%;
+  max-width:560px;
+  z-index:2;
+  pointer-events:none;
+}
+.dp-hero-logo img{display:block;width:100%;height:auto;}
+@media (min-width:769px){
+  .dp-hero-logo{width:47%;max-width:560px;}
+}
+.dp-home #title [data-tran="title_1"],
+.dp-home #title [data-tran="title_2"],
+.dp-home #title [data-tran="title_3"],
+.dp-home #title [data-tran="title_4"],
+.dp-home #title [data-tran="title_5"],
+.dp-home #title [data-tran="title_6"]{display:none !important;}
+.dp-home #title .sie-title_0-text{
+  color:var(--dp-blue) !important;
+  text-shadow:0 0 2px rgba(247,246,238,1), 0 0 6px rgba(247,246,238,.95), 0 1px 0 rgba(247,246,238,.9);
+}
+
 /* ---------------------------------------------------------------------
    Yellow accents on .dp components
    --------------------------------------------------------------------- */
