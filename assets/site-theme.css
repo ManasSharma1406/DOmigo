@@ -600,31 +600,21 @@ body.is-page-leaving::after{
   .dp-ptable-shell.is-scrollable .dp-ptable-guide{
     display:flex;
     align-items:flex-end;
-    justify-content:flex-end;
-    gap:1px;
-    margin:0 0 4px auto;
+    justify-content:flex-start;
+    gap:0;
+    margin:0 0 4px 0;
     max-width:100%;
   }
-  .dp-guide-mascot{
-    flex:0 0 42px;
-    width:42px;
-    height:42px;
-    display:block;
-    animation:dp-dog-bob 2.4s ease-in-out infinite;
-  }
-  .dp-guide-mascot svg{width:100%;height:100%;display:block;overflow:visible;}
-  .dp-dog-ear{transform-box:fill-box;transform-origin:50% 10%;}
-  .dp-dog-ear--l{animation:dp-dog-ear-l 2.4s ease-in-out infinite;}
-  .dp-dog-ear--r{animation:dp-dog-ear-r 2.4s ease-in-out infinite;}
-  .dp-dog-eye{transform-box:fill-box;transform-origin:center;animation:dp-dog-blink 4.2s ease-in-out infinite;}
   .dp-guide-bubble{
     position:relative;
     display:inline-block;
+    flex:1 1 auto;
+    min-width:0;
     background:#f2c400;
     color:#1f3fc3;
     border:1.5px solid #1f3fc3;
     border-radius:14px 14px 4px 14px;
-    padding:7px 10px;
+    padding:7px 9px;
     font-size:10.5px;
     line-height:1.4;
     font-weight:600;
@@ -637,33 +627,18 @@ body.is-page-leaving::after{
     letter-spacing:.08em;
     font-size:9.5px;
   }
-  .dp-guide-arrow{
-    display:inline-block;
-    font-weight:800;
-    animation:dp-guide-nudge 1.4s ease-in-out infinite;
+  .dp-guide-dog{
+    flex:0 0 86px;
+    width:86px;
+    height:auto;
+    max-width:none;
+    display:block;
+    margin:0 0 -16px -2px;
+    pointer-events:none;
   }
-  @keyframes dp-dog-bob{
-    0%,100%{transform:translateY(0) rotate(-2deg);}
-    50%{transform:translateY(-3px) rotate(2deg);}
-  }
-  @keyframes dp-dog-ear-l{
-    0%,100%{transform:rotate(0);}
-    50%{transform:rotate(-9deg);}
-  }
-  @keyframes dp-dog-ear-r{
-    0%,100%{transform:rotate(0);}
-    50%{transform:rotate(9deg);}
-  }
-  @keyframes dp-dog-blink{
-    0%,94%,100%{transform:scaleY(1);}
-    96%,98%{transform:scaleY(.12);}
-  }
-  @keyframes dp-guide-nudge{
-    0%,100%{transform:translateX(0);}
-    50%{transform:translateX(3px);}
-  }
-
   .dp-ptable-shell .dp-ptable-wrap{
+    position:relative;
+    z-index:1;
     overflow-x:auto;
     overflow-y:hidden;
     scrollbar-width:none;
