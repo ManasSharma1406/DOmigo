@@ -73,6 +73,10 @@
 .dp-home #title [data-tran="title_6"]{display:none !important;}
 .dp-home #title .sie-title_0-text{
   color:var(--dp-blue) !important;
+  text-shadow:3px 3px 0 var(--dp-cream);
+}
+@media (min-width:769px){
+  .dp-home #title .sie-title_0-text{text-shadow:4px 4px 0 var(--dp-cream);}
 }
 
 /* ---------------------------------------------------------------------
