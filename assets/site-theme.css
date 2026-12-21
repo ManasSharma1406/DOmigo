@@ -633,7 +633,7 @@ body.is-page-leaving::after{
     height:auto;
     max-width:none;
     display:block;
-    margin:0 0 -16px -2px;
+    margin:0 0 -11px -2px;
     pointer-events:none;
   }
   .dp-ptable-shell .dp-ptable-wrap{
