@@ -62,11 +62,15 @@ def main() -> None:
     names = "|".join(re.escape(name) for name in PAGES)
     pattern_root = re.compile(r"(?<![\w./-])/(%s)/" % names)
     pattern_rel = re.compile(r"(?<![\w./-])\.\./(%s)/" % names)
+    # The Showit runtime builds image URLs from a quoted absolute base such as
+    # "assetURL":"/static.showit.co" (no trailing slash), so rewrite those too.
+    pattern_bare = re.compile(r"(?<![\w./-])/(%s)(?=[\"'])" % names)
     for path in OUT.rglob("*"):
         if path.is_file() and path.suffix.lower() in TEXT_SUFFIXES:
             text = path.read_text(encoding="utf-8", errors="replace")
             updated = pattern_root.sub(lambda m: base + m.group(1) + "/", text)
             updated = pattern_rel.sub(lambda m: base + m.group(1) + "/", updated)
+            updated = pattern_bare.sub(lambda m: base + m.group(1), updated)
             if updated != text:
                 path.write_text(updated, encoding="utf-8")
 
