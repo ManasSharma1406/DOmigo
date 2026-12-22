@@ -47,6 +47,18 @@
   var pageVisible = !document.hidden;
   var active = false;
 
+  function layoutColumns() {
+    var w = wrap.clientWidth;
+    if (!w) return;
+    // Particulars stays pinned; the visible pack column takes all remaining
+    // width so exactly one pack is in view at every phone width.
+    var part = Math.round(Math.max(90, Math.min(140, w * 0.29)));
+    var pack = Math.max(80, w - part);
+    shell.style.setProperty('--dp-part-w', part + 'px');
+    shell.style.setProperty('--dp-pack-w', pack + 'px');
+    shell.style.setProperty('--dp-table-w', (part + pack * n) + 'px');
+  }
+
   function isScrollable() {
     return wrap.scrollWidth > wrap.clientWidth + 2;
   }
@@ -220,6 +232,7 @@
   });
 
   function sync() {
+    layoutColumns();
     var scrollable = mq.matches && isScrollable();
     active = scrollable;
     shell.classList.toggle('is-scrollable', scrollable);
@@ -234,12 +247,18 @@
   }
 
   window.addEventListener('resize', function () {
+    layoutColumns();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(sync, 140);
   });
   if (mq.addEventListener) mq.addEventListener('change', sync);
   else if (mq.addListener) mq.addListener(sync);
   window.addEventListener('load', sync);
+  window.addEventListener('orientationchange', function () {
+    layoutColumns();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(sync, 140);
+  });
 
   updateUI();
   sync();

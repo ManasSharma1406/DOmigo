@@ -30,6 +30,8 @@
     return url.href;
   }
 
+  var phoneHandoff = window.matchMedia("(max-width: 768px)");
+
   document.addEventListener("click", function (e) {
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
@@ -38,17 +40,49 @@
     if (!href) return;
     e.preventDefault();
     document.body.classList.add("is-page-leaving");
+    var delay = phoneHandoff.matches ? 150 : 330;
     setTimeout(function () {
       if (document.body.classList.contains("is-page-leaving")) {
         document.body.classList.remove("is-page-leaving");
       }
-    }, 1400);
-    setTimeout(function () { location.href = href; }, 330);
+    }, delay + 1100);
+    setTimeout(function () { location.href = href; }, delay);
   }, true);
 
   window.addEventListener("pageshow", function () {
     document.body.classList.remove("is-page-leaving");
   });
+
+  /* -------------------------------------------------------------------
+     Home hero video: pause while the hero is offscreen or the tab is
+     hidden, and resume when it comes back, so scrolling the long page
+     does not keep decoding video in the background.
+     ------------------------------------------------------------------- */
+  (function () {
+    var video = document.querySelector(".dp-hero-video");
+    if (!video) return;
+    var hero = video.closest ? (video.closest(".sib-title") || video.parentElement) : video.parentElement;
+    var onScreen = true;
+
+    function syncPlayback() {
+      if (onScreen && !document.hidden) {
+        var p = video.play();
+        if (p && p.catch) p.catch(function () {});
+      } else if (!video.paused) {
+        video.pause();
+      }
+    }
+
+    if ("IntersectionObserver" in window && hero) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          onScreen = entry.isIntersecting;
+          syncPlayback();
+        });
+      }, { threshold: 0.01 }).observe(hero);
+    }
+    document.addEventListener("visibilitychange", syncPlayback);
+  })();
 
   /* -------------------------------------------------------------------
      Smooth scrolling
@@ -610,6 +644,8 @@
     return true;
   };
 
+  var phoneJourney = window.matchMedia("(max-width: 760px)");
+
   Journey.prototype.update = function () {
     if (!this.built) {
       if (!this.measure()) return;
@@ -624,6 +660,15 @@
     var trigger = vh * 0.5;
     var top = this.root.getBoundingClientRect().top;
     var target = trigger - top;         // in journey coordinates
+
+    if (phoneJourney.matches) {
+      // On small screens the SVG rail is hidden, so skip its per-frame path
+      // geometry and just light the step copy as it passes the centre line.
+      this.steps.forEach(function (step, i) {
+        step.classList.toggle("is-lit", this.relY[i] < target);
+      }, this);
+      return;
+    }
 
     var shown = Math.max(0, Math.min(last, target));
     var y = Math.max(first, Math.min(last, shown));

@@ -47,13 +47,15 @@
     }
 
     var baseSize = entry.base;
-    t.style.fontSize = (baseSize * entry.factor).toFixed(2) + 'px';
+    var nextSize = (baseSize * entry.factor).toFixed(2) + 'px';
+    if (t.style.fontSize !== nextSize) t.style.fontSize = nextSize;
     if (fits(se, t)) return;
 
     var factor = entry.factor;
     while (factor > MIN_FACTOR) {
       factor = Math.max(MIN_FACTOR, factor - STEP);
-      t.style.fontSize = (baseSize * factor).toFixed(2) + 'px';
+      nextSize = (baseSize * factor).toFixed(2) + 'px';
+      t.style.fontSize = nextSize;
       if (fits(se, t)) break;
     }
     entry.factor = factor;

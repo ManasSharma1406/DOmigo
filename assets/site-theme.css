@@ -504,6 +504,36 @@ body.is-page-leaving::after{
              -webkit-backdrop-filter .34s ease, backdrop-filter .34s ease;
 }
 
+/* Phone page hand-off: a quick cream veil fade with no full-screen blur,
+   whole-page transform or page-layer fade, so switching pages stays smooth
+   on mobile GPUs. */
+@keyframes dp-veil-in-phone{
+  from{opacity:1;}
+  to{opacity:0;}
+}
+@media (max-width:768px){
+  #si-sp{animation:none;}
+  body::after{
+    background-color:rgba(242,240,231,.55);
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+    animation:dp-veil-in-phone .22s ease-out;
+  }
+  body.is-page-leaving #si-sp{
+    animation:none;
+    opacity:1;
+    transform:none;
+    transition:none;
+  }
+  body.is-page-leaving::after{
+    -webkit-backdrop-filter:none;
+    backdrop-filter:none;
+    opacity:1;
+    background-color:rgba(242,240,231,.55);
+    transition:opacity .15s ease;
+  }
+}
+
 /* ---------------------------------------------------------------------
    Phone-only motion layer
    Everything below is scoped to max-width:768px and the html.dp-motion
@@ -628,20 +658,16 @@ body.is-page-leaving::after{
     transform:translateX(5px);
   }
 
-  /* --- scroll-triggered text reveals --- */
+  /* --- scroll-triggered text reveals (opacity/transform only on phones) --- */
   html.dp-motion .dp-reveal{
     opacity:0;
-    transform:translateY(20px);
-    filter:blur(7px);
-    transition:opacity .62s cubic-bezier(.22,.61,.36,1) calc(var(--dp-stagger,0) * 1ms),
-               transform .72s cubic-bezier(.22,.61,.36,1) calc(var(--dp-stagger,0) * 1ms),
-               filter .62s ease calc(var(--dp-stagger,0) * 1ms);
-    will-change:opacity, transform, filter;
+    transform:translateY(14px);
+    transition:opacity .42s cubic-bezier(.22,.61,.36,1) calc(var(--dp-stagger,0) * 1ms),
+               transform .5s cubic-bezier(.22,.61,.36,1) calc(var(--dp-stagger,0) * 1ms);
   }
   html.dp-motion .dp-reveal.is-inview{
     opacity:1;
     transform:none;
-    filter:blur(0);
   }
   html.dp-motion .dp-words .dp-word{
     display:inline-block;
@@ -653,16 +679,13 @@ body.is-page-leaving::after{
   html.dp-motion .dp-words .dp-word-i{
     display:inline-block;
     opacity:0;
-    transform:translateY(112%) rotate(2deg);
-    filter:blur(5px);
-    transition:opacity .55s ease calc(var(--dp-w,0) * 1ms),
-               transform .72s cubic-bezier(.2,.7,.2,1) calc(var(--dp-w,0) * 1ms),
-               filter .55s ease calc(var(--dp-w,0) * 1ms);
+    transform:translateY(108%) rotate(2deg);
+    transition:opacity .38s ease calc(var(--dp-w,0) * 1ms),
+               transform .55s cubic-bezier(.2,.7,.2,1) calc(var(--dp-w,0) * 1ms);
   }
   html.dp-motion .dp-words.is-inview .dp-word-i{
     opacity:1;
     transform:none;
-    filter:blur(0);
   }
 }
 
@@ -722,7 +745,7 @@ body.is-page-leaving::after{
     scrollbar-width:none;
     -ms-overflow-style:none;
     scroll-snap-type:x mandatory;
-    scroll-padding-left:98px;
+    scroll-padding-left:var(--dp-part-w,98px);
     -webkit-overflow-scrolling:touch;
   }
   .dp-ptable-shell .dp-ptable-wrap::-webkit-scrollbar{display:none;}
@@ -730,22 +753,22 @@ body.is-page-leaving::after{
     border-collapse:separate;
     border-spacing:0;
     table-layout:fixed;
-    width:762px;
-    min-width:762px;
+    width:var(--dp-table-w,762px);
+    min-width:var(--dp-table-w,762px);
     font-size:13px;
   }
   .dp-ptable-shell .dp-ptable th,
   .dp-ptable-shell .dp-ptable td{padding:13px 12px;}
   .dp-ptable-shell .dp-ptable th:first-child{
-    width:98px;
-    min-width:98px;
-    max-width:98px;
+    width:var(--dp-part-w,98px);
+    min-width:var(--dp-part-w,98px);
+    max-width:var(--dp-part-w,98px);
   }
   .dp-ptable-shell .dp-ptable thead th:not(:first-child),
   .dp-ptable-shell .dp-ptable td{
-    width:166px;
-    min-width:166px;
-    max-width:166px;
+    width:var(--dp-pack-w,166px);
+    min-width:var(--dp-pack-w,166px);
+    max-width:var(--dp-pack-w,166px);
     scroll-snap-align:start;
   }
   .dp-ptable-shell .dp-ptable thead th:first-child,
