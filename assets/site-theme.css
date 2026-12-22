@@ -399,6 +399,28 @@ html{overflow-x:hidden;}
 .sie-footer_12 svg,.sie-footer_13 svg,
 .sie-footer_14 svg,.sie-footer_15 svg{transition:fill .25s ease;}
 
+/* Footer photo strip: seamless right-to-left marquee once JS builds the track. */
+#footer_0.dp-marquee-ready .sg-img-container{
+  display:flex;
+  flex-wrap:nowrap;
+  justify-content:flex-start;
+  grid-template-columns:none;
+  width:max-content;
+  min-width:0;
+  max-width:none;
+  transform:translate3d(0,0,0);
+  animation:dp-footer-marquee var(--dp-marquee-dur,45s) linear infinite;
+  will-change:transform;
+  backface-visibility:hidden;
+}
+#footer_0.dp-marquee-ready .sg-img-container > *{flex:0 0 auto;}
+#footer_0.dp-marquee-ready .si-social-image{display:block;}
+#footer_0.dp-marquee-ready.dp-marquee-paused .sg-img-container{animation-play-state:paused;}
+@keyframes dp-footer-marquee{
+  from{transform:translate3d(0,0,0);}
+  to{transform:translate3d(var(--dp-marquee-shift,-1530px),0,0);}
+}
+
 /* ---------------------------------------------------------------------
    Two-column splits: keep the side-by-side layout on 13" laptops.
    The base sheet collapses .dp-split at 1024px, which is too early.

@@ -318,6 +318,205 @@
     sync();
   })();
 
+  /* -------------------------------------------------------------------
+     Footer gallery: seamless right-to-left marquee.
+     Showit appends the fallback photos asynchronously into
+     #footer_0 .sg-img-container. Once the strip nears the viewport the
+     photos are loaded, cloned into a continuous track, and the track
+     scrolls left by exactly one set width per loop.
+     ------------------------------------------------------------------- */
+  (function () {
+    var root = document.getElementById("footer_0");
+    if (!root) return;
+    var container = root.querySelector(".sg-img-container");
+    if (!container) return;
+    var se = root.closest ? root.closest(".sie-footer_0") : null;
+    if (!se) se = root;
+
+    var SPEED = 32;                 // visual px per second
+    var READY_CLASS = "dp-marquee-ready";
+    var PAUSE_CLASS = "dp-marquee-paused";
+    var CLONE_ATTR = "data-dp-marquee-clone";
+
+    var originals = [];
+    var built = false;
+    var inView = false;
+    var resizeTimer = 0;
+    var waitObserver = null;
+
+    function imgOf(node) {
+      if (!node) return null;
+      if (node.tagName === "IMG") return node;
+      return node.querySelector ? node.querySelector("img") : null;
+    }
+
+    function forceLoad(node) {
+      var img = imgOf(node);
+      if (!img) return;
+      var real = img.getAttribute("data-src");
+      if (real) {
+        if (img.getAttribute("src") !== real) img.setAttribute("src", real);
+        img.removeAttribute("data-src");
+      }
+      img.removeAttribute("loading");
+      img.setAttribute("decoding", "async");
+      img.classList.remove("si-sg-lazy");
+    }
+
+    function cloneCopy() {
+      var frag = document.createDocumentFragment();
+      originals.forEach(function (node) {
+        var copy = node.cloneNode(true);
+        copy.setAttribute(CLONE_ATTR, "1");
+        copy.setAttribute("aria-hidden", "true");
+        if (copy.tagName === "A") copy.setAttribute("tabindex", "-1");
+        var img = imgOf(copy);
+        if (img) {
+          var real = img.getAttribute("data-src");
+          if (real) {
+            img.setAttribute("src", real);
+            img.removeAttribute("data-src");
+          }
+          img.removeAttribute("loading");
+          img.setAttribute("decoding", "async");
+          img.setAttribute("alt", "");
+          img.classList.remove("si-sg-lazy");
+        }
+        frag.appendChild(copy);
+      });
+      return frag;
+    }
+
+    function removeClones() {
+      var clones = container.querySelectorAll("[" + CLONE_ATTR + "]");
+      for (var i = 0; i < clones.length; i++) {
+        if (clones[i].parentNode) clones[i].parentNode.removeChild(clones[i]);
+      }
+    }
+
+    function metrics() {
+      var firstImg = imgOf(originals[0]);
+      var itemW = firstImg ? firstImg.offsetWidth : 0;
+      if (!itemW && firstImg) itemW = firstImg.getBoundingClientRect().width;
+      var cs = window.getComputedStyle(container);
+      var gap = parseFloat(cs.columnGap || cs.gap);
+      if (!isFinite(gap) || gap < 0) gap = 0;
+      var copyShift = originals.length * (itemW + gap);
+      if (!(copyShift > 0)) return null;
+
+      var seRect = se.getBoundingClientRect();
+      var seW = se.offsetWidth || seRect.width;
+      var scale = seW ? seRect.width / seW : 1;
+      if (!(scale > 0)) scale = 1;
+      var visibleRight = Math.min(window.innerWidth || document.documentElement.clientWidth, seRect.right);
+      var needed = Math.max(0, (visibleRight - seRect.left) / scale) + copyShift + gap;
+      var copies = Math.max(2, Math.ceil((needed + gap) / copyShift));
+      copies = Math.min(copies, 10);
+      var duration = Math.max(12, (copyShift * scale) / SPEED);
+      return { itemW: itemW, gap: gap, copyShift: copyShift, copies: copies, duration: duration };
+    }
+
+    function applyMetrics(m, preserve) {
+      var oldShift = Math.abs(parseFloat(container.style.getPropertyValue("--dp-marquee-shift"))) || 0;
+      var progress = 0;
+      if (preserve && oldShift > 0 && root.classList.contains(READY_CLASS)) {
+        var tr = window.getComputedStyle(container).transform;
+        var match = tr && tr.match(/matrix\(([^)]+)\)/);
+        if (match) {
+          var tx = parseFloat(match[1].split(",")[4]);
+          if (isFinite(tx)) progress = Math.max(0, Math.min(0.999, -tx / oldShift));
+        }
+      }
+
+      var existingCopies = 1 + Math.floor(container.querySelectorAll("[" + CLONE_ATTR + "]").length / originals.length);
+      if (existingCopies !== m.copies) {
+        removeClones();
+        for (var c = 1; c < m.copies; c++) container.appendChild(cloneCopy());
+      }
+
+      container.style.setProperty("--dp-marquee-shift", (-m.copyShift).toFixed(2) + "px");
+      container.style.setProperty("--dp-marquee-dur", m.duration.toFixed(2) + "s");
+
+      if (preserve) {
+        container.style.animation = "none";
+        void container.offsetWidth;
+        container.style.animation = "";
+        container.style.animationDelay = (-progress * m.duration).toFixed(2) + "s";
+      }
+
+      root.classList.add(READY_CLASS);
+    }
+
+    function build() {
+      if (built) return;
+      if (!container.querySelector("img")) return;
+      originals = Array.prototype.slice.call(container.children).filter(function (node) {
+        return node.getAttribute(CLONE_ATTR) !== "1" && imgOf(node);
+      });
+      if (!originals.length) return;
+      originals.forEach(forceLoad);
+      var m = metrics();
+      if (!m) return;
+      built = true;
+      applyMetrics(m, false);
+      root.classList.toggle(PAUSE_CLASS, !inView);
+      if (waitObserver) {
+        waitObserver.disconnect();
+        waitObserver = null;
+      }
+    }
+
+    function refresh() {
+      if (!built) {
+        if (inView) build();
+        return;
+      }
+      var m = metrics();
+      if (!m) return;
+      applyMetrics(m, true);
+    }
+
+    function onResize() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(refresh, 160);
+    }
+
+    if ("IntersectionObserver" in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          inView = entry.isIntersecting;
+          if (inView) build();
+          if (built) root.classList.toggle(PAUSE_CLASS, !inView);
+        });
+      }, { rootMargin: "250px 0px" });
+      observer.observe(se);
+    } else {
+      inView = true;
+      var start = function () {
+        build();
+        if (built) root.classList.remove(PAUSE_CLASS);
+      };
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", function () { setTimeout(start, 0); });
+      } else {
+        setTimeout(start, 0);
+      }
+    }
+
+    // Showit renders the photos after init; build as soon as they exist.
+    waitObserver = new MutationObserver(function () {
+      if (inView && container.querySelector("img")) build();
+    });
+    waitObserver.observe(container, { childList: true });
+
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+    if (window.ResizeObserver) {
+      var sizeObserver = new ResizeObserver(onResize);
+      sizeObserver.observe(se);
+    }
+  })();
+
   var journeys = Array.prototype.slice.call(document.querySelectorAll(".dp-journey"));
   if (!journeys.length) return;
 
