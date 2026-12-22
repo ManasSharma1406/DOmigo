@@ -24,7 +24,6 @@ PAGES = [
     "lib.showit.com",
     "ajax.googleapis.com",
     "cdnjs.cloudflare.com",
-    "fetchstudiojackson.showitpreview.com",
 ]
 
 TEXT_SUFFIXES = {".html", ".css", ".js", ".json", ".svg", ".xml", ".txt"}

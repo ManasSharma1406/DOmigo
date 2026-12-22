@@ -32,6 +32,7 @@
 
     var cs = getComputedStyle(se);
     if (cs.display === 'none') return;
+    if (se.getClientRects().length === 0) return;
     if (se.clientHeight < 4 || se.clientWidth < 4) return;
 
     var state = cache.get(t);
@@ -83,7 +84,18 @@
   }
   window.addEventListener('load', schedule);
   window.addEventListener('resize', schedule);
-  window.addEventListener('scroll', schedule, { passive: true });
+  // Fitting is only needed after layout shifts; running a full-document pass on
+  // every scroll frame is expensive, so run one trailing check after scrolling
+  // settles instead.
+  var scrollTimer = 0;
+  function scheduleScroll() {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(function () {
+      scrollTimer = 0;
+      schedule();
+    }, 140);
+  }
+  window.addEventListener('scroll', scheduleScroll, { passive: true });
   window.addEventListener('orientationchange', schedule);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(schedule);
@@ -103,12 +115,20 @@
 
   // Late layout changes (lazy images, delayed pop-up triggers).
   [400, 1200, 2500, 4000].forEach(function (ms) { setTimeout(schedule, ms); });
+  var interactionTimer = 0;
+  function scheduleInteraction() {
+    if (interactionTimer) return;
+    interactionTimer = setTimeout(function () {
+      interactionTimer = 0;
+      schedule();
+    }, 180);
+  }
   ['click', 'keydown'].forEach(function (evt) {
-    window.addEventListener(evt, schedule, true);
+    window.addEventListener(evt, scheduleInteraction, true);
   });
   var ticks = 0;
   var timer = setInterval(function () {
     schedule();
-    if (++ticks >= 20) clearInterval(timer);
+    if (++ticks >= 6) clearInterval(timer);
   }, 1000);
 })();
