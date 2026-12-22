@@ -12,6 +12,11 @@
   --dp-yellow:#f2c400;
 }
 
+/* Showit's fixed 320px mobile canvas can overflow a 319px viewport by 1px,
+   which shows a stray horizontal scrollbar on narrow desktop windows. */
+html{overflow-x:hidden;}
+@supports (overflow-x:clip){html{overflow-x:clip;}}
+
 /* ---------------------------------------------------------------------
    Header
    --------------------------------------------------------------------- */
