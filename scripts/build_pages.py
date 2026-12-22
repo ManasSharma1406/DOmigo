@@ -56,13 +56,17 @@ def main() -> None:
 
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
 
-    pattern = re.compile(
-        r"(?<![\w.-])/(%s)/" % "|".join(re.escape(name) for name in PAGES)
-    )
+    # Source pages live under domigo/ and reference shared assets as either
+    # root-absolute (/assets/...) or one level up (../assets/...). The published
+    # pages sit at the site root, so both forms must point at the project base.
+    names = "|".join(re.escape(name) for name in PAGES)
+    pattern_root = re.compile(r"(?<![\w./-])/(%s)/" % names)
+    pattern_rel = re.compile(r"(?<![\w./-])\.\./(%s)/" % names)
     for path in OUT.rglob("*"):
         if path.is_file() and path.suffix.lower() in TEXT_SUFFIXES:
             text = path.read_text(encoding="utf-8", errors="replace")
-            updated = pattern.sub(lambda m: base + m.group(1) + "/", text)
+            updated = pattern_root.sub(lambda m: base + m.group(1) + "/", text)
+            updated = pattern_rel.sub(lambda m: base + m.group(1) + "/", updated)
             if updated != text:
                 path.write_text(updated, encoding="utf-8")
 
