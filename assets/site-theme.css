@@ -27,6 +27,19 @@ html{overflow-x:hidden;}
 /* Yellow hairline under the announcement bar. */
 .sib-banner{border-bottom:2px solid var(--dp-yellow);}
 
+/* Home quote strip: the export's mobile text box is 12px tall, so fit-text
+   was shrinking this single-line strip to 6.6px. Keep it on one line at a
+   readable size on phones; the mobile canvas scale brings it in line with
+   the desktop size. */
+.m #quote-slider .sie-quote-slider_2{
+  top:13.5px;
+}
+.m #quote-slider .sie-quote-slider_2-text{
+  font-size:14px;
+  line-height:1.2;
+  white-space:nowrap;
+}
+
 /* Home hero: full-bleed background video, blue brand logo and tagline.
    The nav bar stays transparent; only the top edge of the video blurs. */
 .dp-home .sib-title .ss-bg{overflow:hidden;}

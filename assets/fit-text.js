@@ -29,6 +29,9 @@
     var t = se.querySelector('.se-t');
     if (!t) return;
     if (!(t.textContent || '').trim()) return;
+    // The home quote strip is a single moving line; shrinking it to fit its
+    // short export box makes it unreadably small on phones.
+    if (t.closest && t.closest('#quote-slider')) return;
 
     var cs = getComputedStyle(se);
     if (cs.display === 'none') return;
