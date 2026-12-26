@@ -450,11 +450,10 @@ html{overflow-x:hidden;}
 .dp-ptable tbody th{white-space:normal;letter-spacing:.09em;}
 .dp-pack-pill{padding:6px 13px;font-size:10.5px;}
 
-/* Services overview: illustrated stickers, yellow edge. */
+/* Services overview: illustrated stickers. */
 .dp-offer-item{
   gap:10px;
   padding:18px 18px 20px;
-  border-left:3px solid var(--dp-yellow);
 }
 .dp-offer-media{width:150px;max-width:100%;}
 @media (max-width:720px){
