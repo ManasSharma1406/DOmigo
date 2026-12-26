@@ -450,16 +450,17 @@ html{overflow-x:hidden;}
 .dp-ptable tbody th{white-space:normal;letter-spacing:.09em;}
 .dp-pack-pill{padding:6px 13px;font-size:10.5px;}
 
-/* Services overview: compact horizontal tiles, yellow edge. */
+/* Services overview: illustrated stickers, yellow edge. */
 .dp-offer-item{
-  flex-direction:row;
-  align-items:center;
-  text-align:left;
-  gap:16px;
-  padding:20px 22px;
+  gap:10px;
+  padding:18px 18px 20px;
   border-left:3px solid var(--dp-yellow);
 }
-.dp-offer-icon{width:46px;height:46px;flex:0 0 46px;}
+.dp-offer-media{width:150px;max-width:100%;}
+@media (max-width:720px){
+  .dp-offer-item{gap:8px;padding:12px 8px 14px;}
+  .dp-offer-media{width:100%;max-width:132px;}
+}
 
 /* Plan card buttons: keep "Choose short term" on one line. */
 .dp-plan2 .dp-btn{padding:0 16px;font-size:11px;letter-spacing:.11em;white-space:nowrap;}

@@ -272,19 +272,30 @@
 .dp-jstep--rev .dp-jnode{grid-column:2;}
 
 /* =====================================================================
-   "We offer" icon grid
+   "We offer" illustrated sticker grid
    ===================================================================== */
-.dp-offer{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+.dp-offer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;}
 .dp-offer-item{
-  display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;
-  padding:30px 16px;border:1px solid #bbc5ed;border-radius:16px;background:#f2f0e7;
+  display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;
+  padding:18px 18px 20px;border:1px solid #bbc5ed;border-radius:18px;background:#f2f0e7;
   transition:transform .2s ease, box-shadow .2s ease, background .2s ease;
 }
 .dp-offer-item:hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(31,63,195,.14);background:#f7f6ee;}
-.dp-offer-icon{width:56px;height:56px;color:#1f3fc3;}
-.dp-offer-icon svg{width:100%;height:100%;display:block;}
-.dp-offer-label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;}
-@media (max-width:720px){.dp-offer{grid-template-columns:repeat(2,1fr);}}
+.dp-offer-media{
+  position:relative;display:block;flex:0 0 auto;
+  width:150px;max-width:100%;aspect-ratio:1/1;
+}
+.dp-offer-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block;}
+.dp-offer-label{font-size:12px;letter-spacing:.14em;line-height:1.35;text-transform:uppercase;font-weight:600;}
+@media (max-width:720px){
+  .dp-offer{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+  .dp-offer-item{padding:12px 8px 14px;gap:8px;}
+  .dp-offer-media{width:100%;max-width:132px;}
+  .dp-offer-label{font-size:11px;letter-spacing:.07em;line-height:1.35;}
+}
+@media (max-width:360px){
+  .dp-offer-label{font-size:10.5px;letter-spacing:.05em;}
+}
 
 /* =====================================================================
    Brochure-style membership plans
